@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easy Doc Creator</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+            color: #1f2937;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 1rem;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.12);
+            padding: 1.25rem;
+        }
+
+        h1 {
+            margin-top: 0;
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            margin-top: 0;
+            color: #4b5563;
+        }
+
+        label {
+            display: block;
+            margin-top: 1rem;
+            font-weight: 700;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            margin-top: 0.4rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 0.65rem;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            min-height: 230px;
+            resize: vertical;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 0.65rem 1rem;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .primary {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        .secondary {
+            background: #e5e7eb;
+            color: #111827;
+        }
+
+        .preview {
+            margin-top: 1rem;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 1rem;
+            background: #f8fafc;
+        }
+
+        .preview h2 {
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <section class="card">
+            <h1>Easy Doc Creator</h1>
+            <p>Quickly write a document and export it as a <strong>.txt</strong> or <strong>.md</strong> file.</p>
+
+            <label for="docTitle">Document title</label>
+            <input id="docTitle" type="text" placeholder="My project notes">
+
+            <label for="authorName">Author</label>
+            <input id="authorName" type="text" placeholder="Your name">
+
+            <label for="docBody">Document content</label>
+            <textarea id="docBody" placeholder="Write your document here..."></textarea>
+
+            <label for="fileType">Export file type</label>
+            <select id="fileType">
+                <option value="txt">Plain text (.txt)</option>
+                <option value="md">Markdown (.md)</option>
+            </select>
+
+            <div class="actions">
+                <button id="previewBtn" class="secondary" type="button">Update Preview</button>
+                <button id="downloadBtn" class="primary" type="button">Download Document</button>
+                <button id="clearBtn" class="secondary" type="button">Clear</button>
+            </div>
+
+            <article id="preview" class="preview" aria-live="polite">
+                <h2>Live Preview</h2>
+                <p>Start typing above to generate your document.</p>
+            </article>
+        </section>
+    </main>
+
+    <script>
+        const docTitleInput = document.getElementById('docTitle');
+        const authorNameInput = document.getElementById('authorName');
+        const docBodyInput = document.getElementById('docBody');
+        const fileTypeSelect = document.getElementById('fileType');
+        const preview = document.getElementById('preview');
+        const previewBtn = document.getElementById('previewBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const clearBtn = document.getElementById('clearBtn');
+
+        function buildDocumentText() {
+            const title = docTitleInput.value.trim() || 'Untitled Document';
+            const author = authorNameInput.value.trim();
+            const body = docBodyInput.value.trim() || 'No content provided.';
+            const now = new Date().toLocaleString();
+            const fileType = fileTypeSelect.value;
+
+            if (fileType === 'md') {
+                return [
+                    `# ${title}`,
+                    author ? `**Author:** ${author}` : '',
+                    `**Created:** ${now}`,
+                    '',
+                    body
+                ].filter(Boolean).join('\n\n');
+            }
+
+            return [
+                title,
+                '='.repeat(title.length),
+                author ? `Author: ${author}` : '',
+                `Created: ${now}`,
+                '',
+                body
+            ].filter(Boolean).join('\n');
+        }
+
+        function updatePreview() {
+            const title = docTitleInput.value.trim() || 'Untitled Document';
+            const body = docBodyInput.value.trim() || 'No content provided.';
+            preview.innerHTML = `<h2>${title}</h2><pre>${body}</pre>`;
+        }
+
+        function downloadDocument() {
+            const fileType = fileTypeSelect.value;
+            const title = (docTitleInput.value.trim() || 'document').replace(/[^a-zA-Z0-9-_]/g, '_');
+            const content = buildDocumentText();
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${title}.${fileType}`;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function clearForm() {
+            docTitleInput.value = '';
+            authorNameInput.value = '';
+            docBodyInput.value = '';
+            fileTypeSelect.value = 'txt';
+            updatePreview();
+        }
+
+        previewBtn.addEventListener('click', updatePreview);
+        downloadBtn.addEventListener('click', downloadDocument);
+        clearBtn.addEventListener('click', clearForm);
+
+        docTitleInput.addEventListener('input', updatePreview);
+        docBodyInput.addEventListener('input', updatePreview);
+
+        updatePreview();
+    </script>
+</body>
+</html>
